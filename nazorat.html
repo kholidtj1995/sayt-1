@@ -885,7 +885,7 @@ button{ font-family:inherit; }
               <div class="gw-winners-scroll">
                 <table class="gw-table">
                   <thead>
-                    <tr><th>№</th><th>Ном</th><th>Рақами телефон</th><th>Рақами баромада</th><th>Призи бурдашуда</th></tr>
+                    <tr><th>№</th><th>Рақами баромада</th><th>Ном</th><th>Рақами телефон</th><th>Призи бурдашуда</th></tr>
                   </thead>
                   <tbody id="gwWinnersBody"></tbody>
                 </table>
@@ -1633,9 +1633,9 @@ function renderGwOverlay(){
     gwWinnersBody.innerHTML = winnerEntries.length ? winnerEntries.map(([, w], i) => `
       <tr>
         <td class="gw-idx">${i + 1}</td>
+        <td>${w.number != null ? `<span class="gw-win-ball">${escapeHtml(String(w.number))}</span>` : "—"}</td>
         <td class="gw-name">${escapeHtml(w.name || "—")}</td>
         <td>${escapeHtml(w.phone || "—")}</td>
-        <td>${w.number != null ? `<span class="gw-win-ball">${escapeHtml(String(w.number))}</span>` : "—"}</td>
         <td>${escapeHtml(w.prize || "—")}</td>
       </tr>
     `).join("") : `<tr><td colspan="5" style="text-align:center; color:var(--text-muted); padding:16px;">Ғолибе нест</td></tr>`;
