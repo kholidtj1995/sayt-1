@@ -120,9 +120,9 @@ button{ font-family:inherit; }
     to{ transform:translateY(0); opacity:1; }
   }
 /* Ҳангоми клики дуюм ба тугмаи "Ғолибон" (вақте ки таби он аллакай
-     кушода аст) — равзана ба ҷои нопадид шудани фаврӣ, бо ҳамин
+     кушода аст) — равзана ба ҷои нопадид шудани фаври, бо ҳамин
      аниматсия ба поён "мебарояд" (слайд ба поён) ва нопадид мешавад,
-     мисли пӯшидани равзанаи "Историяҳо". position:absolute то давоми
+     мисли пушидани равзанаи "Историяҳо". position:absolute то давоми
      анимация таби "Асоси"-и аллакай фаъолшуда дар зери он намоён бошад. */
 #screen-winners.closing,
 #screen-players.closing{
@@ -280,7 +280,7 @@ button{ font-family:inherit; }
     max-height:calc(var(--ball-size) * 15 + 5px * 14 + 10px);
   }
 .numbers-row::-webkit-scrollbar{ display:none; width:0; height:0; }
-/* Ҳангоми авто-скролли ишоравӣ мигати сурх хомӯш мешавад, то ду аниматсия ҳамзамон наоянд */
+/* Ҳангоми авто-скролли ишорави мигати сурх хомуш мешавад, то ду аниматсия ҳамзамон наоянд */
 .numbers-row.nudging .number-chip::before{ opacity:0 !important; animation-play-state:paused !important; }
 /* Рақамҳои нафурухта: ҳар чанд сония ҳамаашон якҷоя сурх мешаванд (равшан → хира) */
 .numbers-row.glow-on .number-chip:not(.sold):not(.locked):not(.pending-taken){ isolation:isolate; }
@@ -415,7 +415,7 @@ button{ font-family:inherit; }
   }
 .nav-fab:active{ transform:translateX(-50%) scale(0.92); }
 .nav-fab svg{ width:20px; height:20px; color:var(--text-muted); transition:color .18s ease; }
-/* Ҳолати "фаъол"-и тугмаи мобайнӣ — танҳо ҳангоми клик шуданаш ранги
+/* Ҳолати "фаъол"-и тугмаи мобайни — танҳо ҳангоми клик шуданаш ранги
      тиллоиро мегирад, мисли ду тугмаи дигар (Асоси/Ғолибон). */
 .nav-fab.nav-fab-active{
     background:radial-gradient(circle at 32% 28%, var(--gold-2), var(--gold) 55%, var(--gold-dark) 100%);
@@ -538,7 +538,7 @@ button{ font-family:inherit; }
     display:flex; flex-direction:column;
     background:linear-gradient(180deg,var(--surface),var(--bg-2));
     border:2px solid var(--gold);
-    /* Танҳо кунҷҳои БОЛОӢ гаштагӣ (мисли равзанаи "Историяҳо") — кунҷҳои поёнӣ рост мемонанд */
+    /* Танҳо кунҷҳои БОЛОИ гаштаги (мисли равзанаи "Историяҳо") — кунҷҳои поёни рост мемонанд */
     border-radius:var(--radius) var(--radius) 0 0;
     padding:22px 22px 18px; margin-bottom:6px;
     box-shadow:0 0 40px rgba(232,184,75,0.35), var(--shadow-lg);
@@ -605,7 +605,7 @@ button{ font-family:inherit; }
 .gw-losing-list{
     display:flex; flex-direction:column; gap:2px; padding:6px;
     border:1px solid var(--border); border-radius:var(--radius-sm); background:var(--bg-2);
-    /* Баландии як сатр (тӯб 32px + ду тарафи padding 7px+7px + border-bottom 1px = 47px)
+    /* Баландии як сатр (туб 32px + ду тарафи padding 7px+7px + border-bottom 1px = 47px)
        ба ҳисоби 8 сатр (7 фосилаи gap 2px байни онҳо = 14px) + padding-и болои/поёни
        контейнер (6px+6px = 12px): (47*8)+14+12 = 402px. Аз сатри 9-ум сар карда
        мазмун скрол мешавад. */
@@ -660,7 +660,21 @@ button{ font-family:inherit; }
 #navFabBtn.nav-fab.nav-fab-active{ background:none !important; box-shadow:none !important; border:none !important; }
 #navFabBtn.nav-fab.nav-fab-active svg,
 #navFabBtn.nav-fab.nav-fab-active span{ color:var(--gold); }
-#adminStatusText{ max-width:none !important; white-space:nowrap; font-size:0.72rem !important; }
+#adminStatusText{ max-width:100% !important; white-space:nowrap; font-size:0.56rem !important; line-height:1 !important; letter-spacing:0; overflow:hidden; text-overflow:ellipsis; }
+#adminStatusBadge{ cursor:pointer !important; min-width:0; max-width:48%; }
+#adminStatusBadge .admin-status-circle{ flex-shrink:0; }
+#adminWho{ position:fixed; inset:0; z-index:9999; display:none; align-items:center; justify-content:center; background:rgba(0,0,0,0.55); padding:20px; }
+#adminWho.show{ display:flex; }
+#adminWho .aw-card{ width:100%; max-width:340px; background:linear-gradient(180deg,var(--surface),var(--bg-2)); border:1px solid var(--border); border-radius:var(--radius); box-shadow:var(--shadow-lg); padding:18px 18px 14px; color:var(--text); }
+#adminWho .aw-title{ margin:0 0 12px; font-size:0.95rem; font-weight:700; color:var(--gold-2); text-align:center; }
+#adminWho .aw-row{ display:flex; align-items:center; gap:10px; padding:11px 12px; margin-bottom:8px; border:1px solid var(--border); border-radius:var(--radius-sm); background:var(--surface-2); font-size:0.9rem; }
+#adminWho .aw-dot{ width:11px; height:11px; border-radius:50%; background:var(--text-dim); flex-shrink:0; }
+#adminWho .aw-row.on{ border-color:var(--gold); }
+#adminWho .aw-row.on .aw-dot{ background:var(--gold); box-shadow:0 0 0 4px rgba(232,184,75,0.2); }
+#adminWho .aw-name{ flex:1; font-weight:600; }
+#adminWho .aw-state{ font-size:0.78rem; color:var(--text-dim); }
+#adminWho .aw-row.on .aw-state{ color:var(--gold); }
+#adminWho .aw-close{ width:100%; margin-top:6px; padding:11px; border:0; border-radius:var(--radius-sm); background:linear-gradient(180deg,var(--gold-2),var(--gold)); color:#1b1206; font-weight:700; font-size:0.9rem; cursor:pointer; }
 /* ===== Руйхати бозингарон: хатҳои ҷадвал, рақамҳо бе скролл ва дар тарафи чап ===== */
 #playersTable{ width:100% !important; min-width:0 !important; border-collapse:separate; border-spacing:0; table-layout:auto; border-top:1px solid rgba(255,255,255,0.28); border-left:1px solid rgba(255,255,255,0.28); }
 #playersTable th,
@@ -758,6 +772,37 @@ button{ font-family:inherit; }
 </head>
 <body>
 <script>
+/* Дарвозаи рамз: ҳангоми воридшави рамзи кура-админ пурсида мешавад (ҳэш, на матни ошкор). */
+(function(){
+  var H="52c60e17473f8f04deb05f8ccef9710d520ed87e2425550d69e14a8eef6b2d78", S="bozibehruz:admin:v1|";
+  var st=document.createElement("style");
+  st.textContent="#pwGate{position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;background:#0a0f1c;padding:20px;font-family:Inter,Arial,sans-serif}"+
+  "#pwGate .g-card{width:100%;max-width:380px;background:linear-gradient(180deg,#121b30,#0d1426);border:1px solid rgba(255,255,255,.08);border-radius:20px;box-shadow:0 20px 60px rgba(0,0,0,.55);padding:26px 22px;text-align:center}"+
+  "#pwGate h2{margin:0 0 18px;font-size:1.15rem;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:#f4d374}"+
+  "#pwGate input{width:100%;box-sizing:border-box;padding:14px;border-radius:12px;border:1px solid rgba(255,255,255,.15);background:#0a0f1c;color:#f3efe7;font-size:1.1rem;text-align:center;letter-spacing:.3em;outline:none}"+
+  "#pwGate input:focus{border-color:#e8b84b;box-shadow:0 0 0 3px rgba(232,184,75,.15)}"+
+  "#pwGate button{width:100%;margin-top:12px;padding:14px;border:0;border-radius:12px;background:linear-gradient(180deg,#f4d374,#e8b84b);color:#1b1206;font-weight:800;font-size:1rem;text-transform:uppercase;cursor:pointer}"+
+  "#pwGate .g-err{min-height:20px;margin-top:10px;color:#e2536b;font-size:.85rem;font-weight:600}";
+  document.head.appendChild(st);
+  var g=document.createElement("div"); g.id="pwGate";
+  g.innerHTML='<div class="g-card"><h2>Рамзро ворид кунед</h2><input id="pwGateInput" type="password" inputmode="numeric" autocomplete="off" placeholder="••••"><button id="pwGateBtn" type="button">Ворид шудан</button><div class="g-err" id="pwGateErr"></div></div>';
+  document.body.appendChild(g);
+  var inp=document.getElementById("pwGateInput"), err=document.getElementById("pwGateErr"), fails=0;
+  function sha(s){return crypto.subtle.digest("SHA-256",new TextEncoder().encode(s)).then(function(b){return Array.from(new Uint8Array(b)).map(function(x){return x.toString(16).padStart(2,"0")}).join("")})}
+  function submit(){
+    var v=inp.value.trim(); if(!v) return;
+    sha(S+v).then(function(h){
+      if(h===H){ g.remove(); }
+      else { fails++; err.textContent="Рамзи нодуруст"; inp.value=""; inp.focus(); }
+    }).catch(function(){ err.textContent="Хатои санҷиш"; });
+  }
+  document.getElementById("pwGateBtn").addEventListener("click",submit);
+  inp.addEventListener("keydown",function(e){ if(e.key==="Enter") submit(); else err.textContent=""; });
+  setTimeout(function(){ inp.focus(); },50);
+})();
+</script>
+
+<script>
   // Дар баъзе телефонҳои куҳна (ки воҳиди CSS "dvh" дастгири намекунанд) арзиши
   // "100%"-и баландии экран метавонад дуруст ҳисоб нашавад. Барои чунин
   // дастгоҳҳо як маротиба (ҳангоми боркуни) баландии воқеиро мехонем ва ба
@@ -816,10 +861,10 @@ button{ font-family:inherit; }
         <div class="new-game-icon">
           <svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M13 2L3 14h7l-1 8 11-14h-7l1-6z"/></svg>
         </div>
-        <p>БОЗИ ТЧ</p>
+        <p>OROM TV</p>
         <div class="new-game-box-spacer"></div>
         <div class="admin-status" id="adminStatusBadge">
-          <span id="adminStatusText">ДС +99287333669</span>
+          <span id="adminStatusText">АДМИН ПАНЕЛЬ</span>
           <div class="admin-status-circle">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
           </div>
@@ -1059,11 +1104,25 @@ let prizesWerePresent = false;
 /* Огоҳии ҳузури админ дар кура админ (реал вақт) */
 const adminStatusBadge = document.getElementById("adminStatusBadge");
 const adminStatusText = document.getElementById("adminStatusText");
+let adminSessionsCache = {};
+function renderAdminWho(){
+  [["awAdmin","qura-admin"],["awFinal","finali-efir"]].forEach(([id,key]) => {
+    const row = document.getElementById(id); if(!row) return;
+    const on = adminSessionsCache[key] === true;
+    row.classList.toggle("on", on);
+    row.querySelector(".aw-state").textContent = on ? "Фаъол аст" : "Фаъол нест";
+  });
+}
+adminStatusBadge.addEventListener("click", () => { renderAdminWho(); document.getElementById("adminWho").classList.add("show"); });
+document.getElementById("awClose").addEventListener("click", () => document.getElementById("adminWho").classList.remove("show"));
+document.getElementById("adminWho").addEventListener("click", (e) => { if(e.target.id === "adminWho") e.target.classList.remove("show"); });
 onValue(ref(db, "adminPresence/sessions"), (snap) => {
   const sessions = snap.exists() ? snap.val() : null;
   const isOnline = !!sessions && Object.values(sessions).some(v => v === true);
+  adminSessionsCache = sessions || {};
   adminStatusBadge.classList.toggle("online", isOnline);
-  adminStatusText.textContent = "DC +992987333669"; // nazorat: матн ҳамеша собит
+  if(typeof renderAdminWho === "function") renderAdminWho();
+  adminStatusText.textContent = "АДМИН ПАНЕЛЬ"; // nazorat: матн ҳамеша собит
 });
 
 onValue(ref(db, "prizes"), (snap) => {
@@ -1327,10 +1386,10 @@ onValue(ref(db, "liveBroadcast"), (snap) => {
     // Маҳз ҳангоми ГУЗАРИШ аз ҳолати ғайрифаъол ба фаъол (яъне лаҳзаи
     // воқеии оғози эфир аз тарафи админ, Ё лаҳзаи воридшавии корбар ба
     // барнома дар ҳолате ки эфир аллакай фаъол буд) равзанаи эфирро
-    // АВТОМАТӢ дар маркази экран мекушоем. Корбар онро бо тугмаи ✕
+    // АВТОМАТИ дар маркази экран мекушоем. Корбар онро бо тугмаи ✕
     // мепушонад — то вақте ки худаш напушонад, кушода мемонад.
     // Равзанаро танҳо ба корбароне мекушоем, ки АЛЛАКАЙ сабти ном шуда ба
-    // барнома ворид шудаанд (appIsHome === true). Агар корбар ҳанӯз дар
+    // барнома ворид шудаанд (appIsHome === true). Агар корбар ҳануз дар
     // экрани логин/сабти ном истода бошад, равзана кушода намешавад. Агар
     // корбар маҳз ҳангоми фаъол будани эфир ворид шавад, равзана дар
     // showHome() кушода мешавад (нигар поён).
@@ -1343,7 +1402,7 @@ onValue(ref(db, "liveBroadcast"), (snap) => {
     // худ аз худ (новобаста аз он ки корбар мепушонад ё не) баста мешавад.
     if(liveBroadcastWasActive){
       closeLiveBroadcastWindow();
-      // Мавқеи кашолашударо низ ресет мекунем, то дафъаи эфири БАЪДӢ равзана
+      // Мавқеи кашолашударо низ ресет мекунем, то дафъаи эфири БАЪДИ равзана
       // боз аз нав дар маркази экран пайдо шавад.
       delete liveBroadcastWindow.dataset.positioned;
     }
@@ -1406,11 +1465,11 @@ liveBroadcastMaximize.addEventListener("click", (e) => {
 
 function openLiveBroadcastWindow(){
   const href = /^https?:\/\//i.test(currentLiveLink) ? currentLiveLink : "https://" + currentLiveLink;
-  // Ҳар дафъае, ки равзана кушода мешавад, аз нав/автоматӣ аз ҳамин линк бор мешавад.
+  // Ҳар дафъае, ки равзана кушода мешавад, аз нав/автомати аз ҳамин линк бор мешавад.
   if(liveBroadcastFrame.getAttribute("src") !== href){
     liveBroadcastFrame.src = href;
   }
-  // Мавқеъ ва андозаи ибтидоӣ — фақат дафъаи аввал (баъд аз он мавқею
+  // Мавқеъ ва андозаи ибтидои — фақат дафъаи аввал (баъд аз он мавқею
   // андозаи охирине, ки корбар танзим кардааст, нигоҳ дошта мешавад).
   if(!liveBroadcastWindow.dataset.positioned){
     const w = Math.min(340, window.innerWidth - 24);
@@ -1426,8 +1485,8 @@ function openLiveBroadcastWindow(){
 
 function closeLiveBroadcastWindow(){
   liveBroadcastWindow.classList.remove("show");
-  // Агар равзана дар ҳолати "васеъ" буд, пеш аз пушидан ба андозаи муқаррарӣ
-  // бармегардонем — то дафъаи БАЪДӢ кушодан аз ҳолати васеъ оғоз нашавад.
+  // Агар равзана дар ҳолати "васеъ" буд, пеш аз пушидан ба андозаи муқаррари
+  // бармегардонем — то дафъаи БАЪДИ кушодан аз ҳолати васеъ оғоз нашавад.
   if(lbwIsMaximized) restoreLiveBroadcastWindow();
   // Барои сарфаи интернет/батарея, стриминги видеоро ҳангоми пушидани равзана қатъ мекунем.
   liveBroadcastFrame.src = "about:blank";
@@ -1448,7 +1507,7 @@ liveBroadcastClose.addEventListener("click", (e) => {
 
 function clampNum(val, min, max){ return Math.min(Math.max(val, min), max); }
 
-// --- Кашолакунӣ (drag) бо ангушт ё муш аз навори боло ---
+// --- Кашолакуни (drag) бо ангушт ё муш аз навори боло ---
 (function initLiveBroadcastDrag(){
   let dragging = false;
   let startX = 0, startY = 0, startLeft = 0, startTop = 0;
@@ -1545,7 +1604,7 @@ window.addEventListener("resize", () => {
 const bottomNav = document.getElementById("bottomNav");
 const navItems = bottomNav.querySelectorAll(".nav-item");
 const navFabBtn = document.getElementById("navFabBtn");
-// nazorat: тугмаи мобайнӣ рӯйхати бозингаронро мекушояд
+// nazorat: тугмаи мобайни руйхати бозингаронро мекушояд
 navFabBtn.addEventListener("click", () => { switchTab("players"); });
 
 /* ---------- Равзанаи "🏆 Бози анҷом ёфт" (аз тугмаи "Ғолибон" дар навигатсия) ----------
@@ -1606,6 +1665,8 @@ onValue(ref(db, "gameReset"), (snap) => {
   gwWinnersDataCache = {};
   gwResultsCleared = false;
   gwGameEnded = false;
+  finalGameTrulyEnded = false;
+  refreshStopTicketBadgeText();
   renderGwOverlay();
 });
 
@@ -1889,7 +1950,7 @@ function switchTab(tab){
     return;
   }
   navItems.forEach(btn => btn.classList.toggle("active", btn.dataset.tab === tab));
-  // Агар таби дигар дар ҳолати пӯшидашавӣ бошад, онро дар ҳар сурат тоза мекунем.
+  // Агар таби дигар дар ҳолати пушидашави бошад, онро дар ҳар сурат тоза мекунем.
   const closingScreen = document.querySelector(".tab-screen.closing");
   if(closingScreen){
     closingScreen.classList.remove("active", "closing");
@@ -1915,7 +1976,7 @@ navItems.forEach(btn => {
 showHome();
 </script>
 <script>
-/* Тартиби аниматсияҳои рӯйхати рақамҳо:
+/* Тартиби аниматсияҳои руйхати рақамҳо:
    1) рақамҳо якбора пайдо мешаванд (roll-in);
    2) пас аз чанд лаҳза — авто-скролл (агар рақамҳо зиёд бошанд): каме ба поён ва боло;
    3) пас аз чанд лаҳзаи дигар — мигати сурки рақамҳои нафурухта оғоз мешавад. */
@@ -1964,5 +2025,9 @@ showHome();
   if(row.children.length) runSequence();
 })();
 </script>
+<div id="adminWho"><div class="aw-card"><h4 class="aw-title">Кадом барнома фаъол аст?</h4>
+<div class="aw-row" id="awAdmin"><span class="aw-dot"></span><span class="aw-name">Кура админ</span><span class="aw-state">Фаъол нест</span></div>
+<div class="aw-row" id="awFinal"><span class="aw-dot"></span><span class="aw-name">Финали бози</span><span class="aw-state">Фаъол нест</span></div>
+<button type="button" class="aw-close" id="awClose">Пушидан</button></div></div>
 </body>
 </html>
