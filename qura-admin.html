@@ -443,6 +443,9 @@
   #gameHistoryModal .history-row{ padding:16px 22px; }
   .history-dl-btn{ display:inline-flex; align-items:center; gap:6px; margin-top:12px; padding:9px 16px; border:none; border-radius:10px; background:#3fbf8f; color:#06210f; font-weight:800; font-size:0.85rem; font-family:inherit; cursor:pointer; }
   .history-dl-btn:hover{ filter:brightness(1.1); }
+  .history-dl-btn.history-dl-players{ background:#7aa5f5; }
+  .history-dl-btn.history-dl-tiktok{ background:#f5c518; }
+  #gameHistoryModal .history-row{ flex-wrap:wrap; row-gap:10px; }
   .history-dl-btn svg{ width:16px; height:16px; }
   #gameHistoryModal .history-dl-btn{ font-size:1rem; padding:11px 20px; }
   .history-winner-row{ display:flex; align-items:center; gap:8px; padding:5px 0; border-top:1px solid var(--border); font-size:0.8rem; }
@@ -2936,7 +2939,9 @@ function renderGameHistoryList(data){
         <span class="history-entry-round">${escapeHtmlGameHistory(entry.roundName || "—")}</span>
         <span class="history-entry-stats">${historyNumbersCount(entry, id)} рақам · ${winners.length} ғолиб</span>
         <span class="history-entry-date">${fmtGameHistoryDate(entry.endedAt || id)}</span>
-        <button type="button" class="history-dl-btn" data-hid="${escapeHtmlGameHistory(id)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-4-4m4 4l4-4M5 21h14"/></svg>Зеркаши (Word)</button>
+        <button type="button" class="history-dl-btn history-dl-players" data-kind="players" data-hid="${escapeHtmlGameHistory(id)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-4-4m4 4l4-4M5 21h14"/></svg>Бозингарон (Word)</button>
+        <button type="button" class="history-dl-btn history-dl-tiktok" data-kind="tiktok" data-hid="${escapeHtmlGameHistory(id)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-4-4m4 4l4-4M5 21h14"/></svg>Барои TikTok (Word)</button>
+        <button type="button" class="history-dl-btn" data-hid="${escapeHtmlGameHistory(id)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-4-4m4 4l4-4M5 21h14"/></svg>Натиҷаи бозӣ (Word)</button>
       </div>
     `;
   }).join("");
@@ -2984,6 +2989,83 @@ function historyNumbersCount(entry, id){
   return c;
 }
 function numSortGH(a, b){ return Number(a) - Number(b) || String(a).localeCompare(String(b)); }
+// Руйхати пурраи бозингарони ҳамон бозӣ (телефон пурра)
+function exportGameHistoryPlayersWord(id){
+  const entry = (gameHistoryDataCache || {})[id];
+  if(!entry){ showToast("Маълумоти бози ёфт нашуд", "error"); return; }
+  const esc = escapeHtmlGameHistory;
+  // Ҳар рақам дар сатри алоҳида, бо тартиби рақам
+  const list = [];
+  getHistoryPlayers(entry, id).forEach(pl => (pl.numbers || []).forEach(n => list.push({ n: n, name: pl.name, phone: pl.phone })));
+  list.sort((x, y) => numSortGH(x.n, y.n));
+  const ball = n => {
+    const t = String(n).trim();
+    const fs = t.length <= 2 ? 20 : t.length === 3 ? 17 : 15;
+    const d = t.length <= 3 ? 46 : 54;
+    return `<v:oval style="width:${d}pt;height:${d}pt;v-text-anchor:middle" fillcolor="#3ddc84" strokecolor="#000000" strokeweight="1.5pt"><v:textbox inset="0,0,0,0" style="mso-fit-shape-to-text:false"><p class="MsoNormal" align="center" style="margin:0cm;text-align:center;text-indent:0cm;line-height:normal;"><b><span style="font-family:Arial,sans-serif;font-size:${fs}pt;color:#000000;">${esc(t)}</span></b></p></v:textbox></v:oval>&nbsp;`;
+  };
+  const C = "text-align:center;vertical-align:middle;font-size:14pt;font-weight:bold;";
+  const roundName = entry.roundName || "—";
+  const rows = list.length ? list.map(r =>
+    `<tr style="height:46pt;"><td style="${C}">${ball(r.n)}</td><td style="${C}">${esc(r.name || "—")}</td><td style="${C}">${esc(r.phone || "—")}</td><td style="${C}background:#f6c619;">${esc(roundName)}</td></tr>`
+  ).join("") : `<tr><td colspan="4" style="${C}">Маълумот нест</td></tr>`;
+  const th = (t, w) => `<th style="width:${w};background:#76a5f7;font-size:12pt;">${t}</th>`;
+  const html = `<!DOCTYPE html>
+<html xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40">
+<head><meta charset="utf-8"><title>Руйхати бозингарон</title><!--[if gte mso 9]><xml><w:WordDocument><w:View>Print</w:View><w:Zoom>100</w:Zoom></w:WordDocument></xml><![endif]-->
+<style>v\\:* {behavior:url(#default#VML);} o\\:* {behavior:url(#default#VML);} @page Section1 { size:21.0cm 29.7cm; mso-page-orientation:portrait; margin:1.5cm; } div.Section1 { page:Section1; }</style></head>
+<body style="font-family:Arial, sans-serif;"><div class="Section1"><h2>Руйхати бозингарон — ${esc(roundName)}</h2>
+<p>Санаи бози: <b>${esc(fmtGameHistoryDate(entry.endedAt || id))}</b></p>
+<table border="1" cellspacing="0" cellpadding="6" style="border-collapse:collapse;width:100%;table-layout:fixed;">
+<thead><tr>${th("РАҚАМҲОИ БОЗИНГАР","19%")}${th("НОМИ БИЛЕТХО","42%")}${th("РАҚАМИ ТЕЛЕФОН","27%")}${th("АЗ БОЗИИ","12%")}</tr></thead>
+<tbody>${rows}</tbody></table></div></body></html>`;
+  const url = URL.createObjectURL(new Blob(["\ufeff", html], { type: "application/msword" }));
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "Bozingaron-" + String(roundName).replace(/[^\p{L}\p{N}_-]+/gu, "_") + ".doc";
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+// Руйхати бозингарон барои TikTok — мисли равзанаи "Руйхати бозингарон" (телефон 4 рақам)
+function exportGameHistoryTikTokWord(id){
+  const entry = (gameHistoryDataCache || {})[id];
+  if(!entry){ showToast("Маълумоти бози ёфт нашуд", "error"); return; }
+  const esc = escapeHtmlGameHistory;
+  const list = [];
+  getHistoryPlayers(entry, id).forEach(pl => (pl.numbers || []).forEach(n => list.push({ n: n, name: pl.name, phone: pl.phone })));
+  list.sort((x, y) => numSortGH(x.n, y.n));
+  const last4 = p => {
+    const raw = (p == null) ? "" : String(p);
+    const digits = raw.replace(/\D/g, "");
+    return digits.length >= 4 ? digits.slice(-4) : (raw.trim() || "—");
+  };
+  const ball = n => {
+    const t = String(n).trim();
+    const d = t.length <= 3 ? 46 : 54;
+    const fs = t.length <= 2 ? 20 : t.length === 3 ? 17 : 15;
+    return `<v:oval style="width:${d}pt;height:${d}pt;v-text-anchor:middle" fillcolor="#3ddc84" strokecolor="#000000" strokeweight="2.25pt"><v:textbox inset="0,0,0,0" style="mso-fit-shape-to-text:false"><p class="MsoNormal" align="center" style="margin:0cm;text-align:center;text-indent:0cm;line-height:normal;"><b><span style="font-family:Arial,sans-serif;font-size:${fs}pt;color:#000000;">${esc(t)}</span></b></p></v:textbox></v:oval>`;
+  };
+  const roundName = entry.roundName || "—";
+  const cell = (v, bg) => `<td bgcolor="${bg}" style="text-align:center;vertical-align:middle;font-size:24pt;font-weight:bold;color:#000000;background:${bg};">${v}</td>`;
+  const rows = list.length ? list.map(r =>
+    `<tr style="height:56pt;page-break-inside:avoid;">${cell(ball(r.n), "#ffffff")}${cell(esc(r.name || "—"), "#ffffff")}${cell(esc(last4(r.phone)), "#ffffff")}${cell(esc(roundName), "#f5c518")}</tr>`
+  ).join("") : `<tr><td colspan="4" style="text-align:center;">Маълумот нест</td></tr>`;
+  const th = (t, w) => `<th bgcolor="#7aa5f5" style="width:${w};background:#7aa5f5;color:#000000;font-size:16pt;text-align:center;vertical-align:middle;">${t}</th>`;
+  const html = `<!DOCTYPE html>
+<html xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40">
+<head><meta charset="utf-8"><title>Руйхати бозингарон</title><!--[if gte mso 9]><xml><w:WordDocument><w:View>Print</w:View><w:Zoom>100</w:Zoom></w:WordDocument></xml><![endif]-->
+<style>v\\:* {behavior:url(#default#VML);} o\\:* {behavior:url(#default#VML);} @page Section1 { size:29.7cm 21.0cm; mso-page-orientation:landscape; margin:1cm; } div.Section1 { page:Section1; } thead { display:table-header-group; }</style></head>
+<body style="font-family:Arial, sans-serif;"><div class="Section1">
+<table border="1" cellspacing="0" cellpadding="4" style="border-collapse:collapse;width:100%;table-layout:fixed;border:1pt solid #000000;">
+<thead><tr style="height:34pt;">${th("БИЛЕТХО","13%")}${th("НОМИ БОЗИНГАР","50%")}${th("РАҚАМИ ТЕЛЕФОН","23%")}${th("АЗ БОЗИИ","14%")}</tr></thead>
+<tbody>${rows}</tbody></table></div></body></html>`;
+  const url = URL.createObjectURL(new Blob(["\ufeff", html], { type: "application/msword" }));
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "TikTok-bozingaron-" + String(roundName).replace(/[^\p{L}\p{N}_-]+/gu, "_") + ".doc";
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
 function exportGameHistoryWord(id){
   const entry = (gameHistoryDataCache || {})[id];
   if(!entry){ showToast("Маълумоти бози ёфт нашуд", "error"); return; }
@@ -2999,53 +3081,77 @@ function exportGameHistoryWord(id){
     burned = all.filter(n => !winnerNums.has(String(n)));
   }
   burned = burned.slice().sort(numSortGH);
-  const ball = (n, color) => '<v:oval style="width:30pt;height:30pt;v-text-anchor:middle" fillcolor="' + color + '" strokecolor="#000000" strokeweight="1.5pt"><v:textbox inset="0,0,0,0"><p class="MsoNormal" align="center" style="margin:0cm;text-align:center;line-height:normal;"><b><span style="font-family:Arial,sans-serif;font-size:' + (String(n).trim().length <= 2 ? 12 : String(n).trim().length === 3 ? 10 : 8) + 'pt;color:#000000;">' + esc(String(n).trim()) + '</span></b></p></v:textbox></v:oval>&nbsp;';
-  const th = (t, w) => '<th style="width:' + w + ';background:#76a5f7;font-size:12pt;">' + t + '</th>';
-  const td = 'style="text-align:center;vertical-align:middle;font-size:14pt;font-weight:bold;"';
-  const flat = [];
-  players.forEach(pl => (pl.numbers || []).forEach(n => flat.push({ n: n, name: pl.name, phone: pl.phone })));
-  flat.sort((x, y) => numSortGH(x.n, y.n));
-  const roundCell = esc(entry.roundName || "—");
-  const playersRows = flat.length ? flat.map(r =>
-    '<tr style="height:46pt;"><td ' + td + '>' + ball(r.n, "#3ddc84") + '</td><td ' + td + '>' + esc(r.name || "—") + '</td><td ' + td + '>' + esc(r.phone || "—") + '</td><td style="text-align:center;vertical-align:middle;font-size:14pt;font-weight:bold;background:#f6c619;">' + roundCell + '</td></tr>'
-  ).join("") : '<tr><td colspan="4" style="text-align:center;">Маълумот нест</td></tr>';
-  const ownerOf = {};
-  flat.forEach(r => { ownerOf[String(r.n)] = r; });
-  const burnedRows = burned.length ? burned.map(n => {
-    const o = ownerOf[String(n)] || {};
-    return '<tr style="height:46pt;"><td ' + td + '>' + ball(n, "#ff9b8f") + '</td><td ' + td + '>' + esc(o.name || "—") + '</td><td ' + td + '>' + esc(o.phone || "—") + '</td><td style="text-align:center;vertical-align:middle;font-size:14pt;font-weight:bold;background:#f6c619;">' + roundCell + '</td></tr>';
-  }).join("") : '<tr><td colspan="4" style="text-align:center;">Рақами сухта нест</td></tr>';
-  const burnedHtml = '<table border="1" cellspacing="0" cellpadding="6" style="border-collapse:collapse;width:100%;table-layout:fixed;"><thead><tr>' + th("РАҚАМҲОИ БОЗИНГАР", "19%") + th("НОМИ БИЛЕТХО", "42%") + th("РАҚАМИ ТЕЛЕФОН", "27%") + th("АЗ БОЗИИ", "12%") + '</tr></thead><tbody>' + burnedRows + '</tbody></table>';
-  const winnersRows = winners.length ? winners.map(w =>
-    '<tr style="height:40pt;"><td ' + td + '>' + ball(w.number != null ? w.number : "—", "#f6c619") + '</td><td ' + td + '>' + esc(w.name || "—") + '</td><td ' + td + '>' + esc(w.phone || "—") + '</td><td ' + td + '>' + esc(w.prize || "—") + '</td></tr>'
-  ).join("") : '<tr><td colspan="4" style="text-align:center;">Ғолиб нест</td></tr>';
-  // burnedHtml дар поён, пас аз сохтани flat, бо ҷадвал сохта мешавад
+  // Файли Word айнан мисли финали бозӣ
+  const ball = (n, fill, size, fs) => {
+    const t = String(n).trim();
+    size = t.length <= 3 ? 46 : 54; fs = t.length <= 2 ? 20 : t.length === 3 ? 17 : 15;
+    return `<v:oval style="width:${size}pt;height:${size}pt;v-text-anchor:middle" fillcolor="${fill}" strokecolor="#000000" strokeweight="1.5pt"><v:textbox inset="0,0,0,0" style="mso-fit-shape-to-text:false"><p class="MsoNormal" align="center" style="margin:0cm;text-align:center;text-indent:0cm;line-height:normal;"><b><span style="font-family:Arial,sans-serif;font-size:${fs}pt;color:#000000;">${esc(t)}</span></b></p></v:textbox></v:oval>&nbsp;`;
+  };
+  // Аз рақами телефон танҳо 4 рақами охирин
+  const last4 = p => {
+    const raw = (p == null) ? "" : String(p);
+    const digits = raw.replace(/\D/g, "");
+    return digits.length >= 4 ? digits.slice(-4) : (raw.trim() || "—");
+  };
+  const C = "text-align:center; vertical-align:middle; font-size:15pt; font-weight:bold; color:#000000;";
   const roundName = entry.roundName || "—";
-  const dateStr = fmtGameHistoryDate(entry.endedAt || id);
-  const html = '<!DOCTYPE html>\n<html xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40">\n' +
-    '<head><meta charset="utf-8"><title>' + esc(roundName) + '</title><!--[if gte mso 9]><xml><w:WordDocument><w:View>Print</w:View><w:Zoom>100</w:Zoom></w:WordDocument></xml><![endif]-->\n' +
-    '<style>v\\:* {behavior:url(#default#VML);} o\\:* {behavior:url(#default#VML);} @page Section1 { size:21.0cm 29.7cm; mso-page-orientation:portrait; margin:1.5cm; } div.Section1 { page:Section1; }</style></head>\n' +
-    '<body style="font-family:Arial, sans-serif;"><div class="Section1">' +
-    '<h1 style="text-align:center;">' + esc(roundName) + '</h1>' +
-    '<p style="text-align:center;font-size:14pt;">Санаи бози: <b>' + esc(dateStr) + '</b></p>' +
-    '<h2>Руйхати ғолибон (' + winners.length + ')</h2>' +
-    '<table border="1" cellspacing="0" cellpadding="6" style="border-collapse:collapse;width:100%;table-layout:fixed;"><thead><tr>' + th("РАҚАМ", "15%") + th("НОМ", "35%") + th("РАҚАМИ ТЕЛЕФОН", "28%") + th("ПРИЗ", "22%") + '</tr></thead><tbody>' + winnersRows + '</tbody></table>' +
-    '<h2>Руйхати бозингарон (' + flat.length + ' рақам)</h2>' +
-    '<table border="1" cellspacing="0" cellpadding="6" style="border-collapse:collapse;width:100%;table-layout:fixed;"><thead><tr>' + th("РАҚАМҲОИ БОЗИНГАР", "19%") + th("НОМИ БИЛЕТХО", "42%") + th("РАҚАМИ ТЕЛЕФОН", "27%") + th("АЗ БОЗИИ", "12%") + '</tr></thead><tbody>' + playersRows + '</tbody></table>' +
-    '<h2>Рақамҳои сухта (' + burned.length + ')</h2>' + burnedHtml +
-    '</div></body></html>';
+  const trackBalls = winners.filter(w => w.number != null).map(w => ball(w.number, "#f5c518", 22, 11)).join(" ");
+  const winnersRows = winners.length ? winners.map(w =>
+    `<tr style="height:42pt;"><td style="width:22%; ${C}">${w.number != null ? ball(w.number, "#3ddc84", 34, 16) : "—"}</td><td style="width:24%; ${C}">${esc(w.name || "—")}</td><td style="width:26%; ${C}">${esc(last4(w.phone))}</td><td style="width:28%; ${C}">${esc(w.prize || "—")}</td></tr>`
+  ).join("") : `<tr><td colspan="4" style="${C}">Ғолибе нест</td></tr>`;
+  const ownerOf = {};
+  players.forEach(pl => (pl.numbers || []).forEach(n => { ownerOf[String(n)] = pl; }));
+  const losingRows = burned.length ? burned.map(n => {
+    const o = ownerOf[String(n)] || {};
+    return `<tr style="height:42pt;"><td style="width:14%; ${C}">${ball(n, "#e8393f", 34, 16)}</td><td style="width:43%; ${C}">${esc(o.name || "—")}</td><td style="width:43%; ${C}">${esc(last4(o.phone))}</td></tr>`;
+  }).join("") : `<tr><td colspan="3" style="${C}">Ҳама рақамҳо бурд карданд</td></tr>`;
+  const BG = "#7aa5f5", BG2 = "#9bb9f8";
+  const tag = t => `<span style="border:1.5pt solid #000000; background:#f5c518; font-size:13pt;">&nbsp;${esc(t)}&nbsp;</span>`;
+  const html = `<!DOCTYPE html>
+<html xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40">
+<head><meta charset="utf-8"><title>Бози анҷом ёфт</title><!--[if gte mso 9]><xml><w:WordDocument><w:View>Print</w:View><w:Zoom>100</w:Zoom><w:DisplayBackgroundShape/></w:WordDocument></xml><![endif]-->
+<style>
+  v\\:* {behavior:url(#default#VML);} o\\:* {behavior:url(#default#VML);}
+  @page Section1 { size:29.7cm 21.0cm; mso-page-orientation:landscape; margin:1.2cm; }
+  div.Section1 { page:Section1; }
+  table { border-collapse:collapse; }
+  th { font-size:13pt; text-transform:uppercase; }
+</style></head>
+<body style="font-family:Arial, sans-serif; background:${BG2};" bgcolor="${BG2}">
+<div class="Section1">
+  <h1 style="font-size:30pt; margin:0 0 10pt 0;">Бози анҷом ёфт</h1>
+  <table border="2" cellspacing="0" cellpadding="8" style="width:100%; border:2.25pt solid #000000; background:${BG};" bgcolor="${BG}">
+    <tr>
+      <td style="width:62%; vertical-align:middle;">${trackBalls || "&nbsp;"}</td>
+      <td style="text-align:right; vertical-align:middle; font-size:20pt; font-weight:bold;">Рафти бозии &nbsp; ${tag(roundName)}</td>
+    </tr>
+  </table>
+  <h2 style="font-size:22pt; margin:14pt 0 6pt 0;">Руйхати ғолибон &nbsp; ${tag(winners.length + " ғолиб")}</h2>
+  <table border="1" cellspacing="0" cellpadding="6" style="width:100%; border:1.5pt solid #000000; background:${BG2};" bgcolor="${BG2}">
+    <thead><tr style="height:30pt;">
+      <th style="width:22%; ${C}">Рақами баромада</th><th style="width:24%; ${C}">Ном</th><th style="width:26%; ${C}">Рақами телефон</th><th style="width:28%; ${C}">Призи бурдашуда</th>
+    </tr></thead>
+    <tbody>${winnersRows}</tbody>
+  </table>
+  <h2 style="font-size:22pt; margin:18pt 0 6pt 0;">Рақамҳое, ки бурд накардаанд &nbsp; ${tag(burned.length + " рақам")}</h2>
+  <table border="1" cellspacing="0" cellpadding="6" style="width:100%; border:1.5pt solid #000000; background:${BG};" bgcolor="${BG}">
+    <tbody>${losingRows}</tbody>
+  </table>
+</div>
+</body>
+</html>`;
   const blob = new Blob(["\ufeff", html], { type: "application/msword" });
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   const safe = String(roundName).replace(/[^\p{L}\p{N}_-]+/gu, "_");
   const d = new Date(Number(entry.endedAt || id) || Date.now());
-  a.href = url; a.download = "Bozi-" + safe + "-" + d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0") + ".doc";
+  a.href = url; a.download = "Natichai-bozi-" + safe + "-" + d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0") + ".doc";
   document.body.appendChild(a); a.click(); document.body.removeChild(a);
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 document.getElementById("gameHistoryBody").addEventListener("click", (e) => {
   const b = e.target.closest(".history-dl-btn");
-  if(b){ exportGameHistoryWord(b.dataset.hid); return; }
+  if(b){ ({ players: exportGameHistoryPlayersWord, tiktok: exportGameHistoryTikTokWord }[b.dataset.kind] || exportGameHistoryWord)(b.dataset.hid); return; }
   const row = e.target.closest(".history-row");
   if(!row) return;
   const id = row.dataset.id;
@@ -3778,7 +3884,8 @@ adminCartList.addEventListener("click", async (e) => {
   if(!btn) return;
   function esc(v){ return String(v == null ? "" : v).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
   function ball(n){
-    return '<v:oval style="width:34pt;height:34pt;v-text-anchor:middle" fillcolor="#3ddc84" strokecolor="#000000" strokeweight="1.5pt"><v:textbox inset="0,0,0,0" style="mso-fit-shape-to-text:false"><p class="MsoNormal" align="center" style="margin:0cm;text-align:center;text-indent:0cm;line-height:normal;"><b><span style="font-family:Arial,sans-serif;font-size:' + (String(n).trim().length <= 2 ? 13 : String(n).trim().length === 3 ? 11 : 9) + 'pt;color:#000000;">' + esc(String(n).trim()) + '</span></b></p></v:textbox></v:oval>&nbsp;';
+    var len = String(n).trim().length, d = len <= 3 ? 46 : 54;
+    return '<v:oval style="width:' + d + 'pt;height:' + d + 'pt;v-text-anchor:middle" fillcolor="#3ddc84" strokecolor="#000000" strokeweight="1.5pt"><v:textbox inset="0,0,0,0" style="mso-fit-shape-to-text:false"><p class="MsoNormal" align="center" style="margin:0cm;text-align:center;text-indent:0cm;line-height:normal;"><b><span style="font-family:Arial,sans-serif;font-size:' + (len <= 2 ? 20 : len === 3 ? 17 : 15) + 'pt;color:#000000;">' + esc(String(n).trim()) + '</span></b></p></v:textbox></v:oval>&nbsp;';
   }
   function exportWord(){
     var body = document.getElementById("playersTableBody");
