@@ -1221,7 +1221,7 @@
     <div class="brand-mark">
       <svg viewBox="0 0 24 24" fill="none" stroke="#1b1206" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M9 12l2 2 4-4"/></svg>
     </div>
-    <h1>Хуш омадед ба OROM TV</h1>
+    <h1>Хуш омадед ба БОЗИ ТЧ</h1>
     <form id="loginForm">
       <div class="field">
         <label for="codeInput">Рамз</label>
@@ -1245,7 +1245,7 @@
   <header class="topbar">
     <div class="brand">
       <div class="brand-text">
-        <h1>OROM TV</h1>
+        <h1>БОЗИ ТЧ</h1>
         <span>БОЗИИ ОНЛАЙН</span>
       </div>
     </div>
@@ -1738,7 +1738,7 @@ const ADMIN_SALT = "bozibehruz:admin:v1|";
 // Барои иваз кардани рамз: дар консол иҷро кунед
 //   crypto.subtle.digest("SHA-256", new TextEncoder().encode("bozibehruz:admin:v1|РАМЗИ_НАВ")).then(b=>console.log([...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")))
 // ва натиҷаро ба ADMIN_CODE_HASH гузоред. Рамзи 8+ аломат истифода баред.
-const ADMIN_CODE_HASH = "52c60e17473f8f04deb05f8ccef9710d520ed87e2425550d69e14a8eef6b2d78";
+const ADMIN_CODE_HASH = "3d8b94b3abffa870fd50f094856422dbf899f5ed2e2c8a59c42e70e3cd81d442";
 async function sha256Hex(s){
   const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s));
   return Array.from(new Uint8Array(b)).map(x => x.toString(16).padStart(2,"0")).join("");
@@ -2008,6 +2008,21 @@ async function attemptLogin(code){
   } finally {
     submitBtn.disabled = false;
   }
+}
+
+/* Воридшавӣ бе рамз: ҳангоми кушодани барнома рамз пурсида намешавад */
+async function autoEnter(){
+  let epoch;
+  const snap = await get(ref(db, "admin/code"));
+  if(snap.exists() && typeof snap.val() === "string" && snap.val().startsWith("ep_")){
+    epoch = snap.val();
+  } else {
+    const r = new Uint8Array(16); crypto.getRandomValues(r);
+    epoch = "ep_" + Array.from(r).map(x => x.toString(16).padStart(2,"0")).join("");
+    await set(ref(db, "admin/code"), epoch);
+  }
+  localStorage.setItem(LS_KEY, epoch);
+  showDashboard();
 }
 
 function markLoginWrong(){
@@ -2984,7 +2999,7 @@ function exportGameHistoryWord(id){
     burned = all.filter(n => !winnerNums.has(String(n)));
   }
   burned = burned.slice().sort(numSortGH);
-  const ball = (n, color) => '<v:oval style="width:30pt;height:30pt;v-text-anchor:middle" fillcolor="' + color + '" strokecolor="#000000" strokeweight="1.5pt"><v:textbox inset="0,0,0,0"><p class="MsoNormal" align="center" style="margin:0cm;text-align:center;line-height:normal;"><b><span style="font-family:Arial,sans-serif;font-size:14pt;color:#000000;">' + esc(n) + '</span></b></p></v:textbox></v:oval>&nbsp;';
+  const ball = (n, color) => '<v:oval style="width:30pt;height:30pt;v-text-anchor:middle" fillcolor="' + color + '" strokecolor="#000000" strokeweight="1.5pt"><v:textbox inset="0,0,0,0"><p class="MsoNormal" align="center" style="margin:0cm;text-align:center;line-height:normal;"><b><span style="font-family:Arial,sans-serif;font-size:' + (String(n).trim().length <= 2 ? 12 : String(n).trim().length === 3 ? 10 : 8) + 'pt;color:#000000;">' + esc(String(n).trim()) + '</span></b></p></v:textbox></v:oval>&nbsp;';
   const th = (t, w) => '<th style="width:' + w + ';background:#76a5f7;font-size:12pt;">' + t + '</th>';
   const td = 'style="text-align:center;vertical-align:middle;font-size:14pt;font-weight:bold;"';
   const flat = [];
@@ -3251,14 +3266,10 @@ document.getElementById("prizeForm").addEventListener("submit", async (e) => {
 
 /* ---------------- Boot ---------------- */
 (async function boot(){
-  // Ҳар дафъа ҳангоми кушодани барнома равзанаи воридшави (Хуш омадед + рамз) нишон дода мешавад.
+  // Ҳангоми кушодани барнома рамз пурсида намешавад — мустақим ба панел медарояд.
   try{
     localStorage.removeItem(LS_KEY);
-    const snap = await get(ref(db, "admin/code"));
-    if(!snap.exists()){
-      loginHint.textContent = "Ҳануз рамзи админ таъин нашудааст — рамзе, ки аввал ворид кунед, ҳамчун рамзи админ сабт мешавад.";
-    }
-    showLogin();
+    await autoEnter();
   } catch(err){
     console.error(err);
     showLogin("Хатои пайваст ба Firebase. Танзимоти шабакаро санҷед.");
@@ -3767,7 +3778,7 @@ adminCartList.addEventListener("click", async (e) => {
   if(!btn) return;
   function esc(v){ return String(v == null ? "" : v).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
   function ball(n){
-    return '<v:oval style="width:34pt;height:34pt;v-text-anchor:middle" fillcolor="#3ddc84" strokecolor="#000000" strokeweight="1.5pt"><v:textbox inset="0,0,0,0" style="mso-fit-shape-to-text:false"><p class="MsoNormal" align="center" style="margin:0cm;text-align:center;text-indent:0cm;line-height:normal;"><b><span style="font-family:Arial,sans-serif;font-size:16pt;color:#000000;">' + esc(n) + '</span></b></p></v:textbox></v:oval>&nbsp;';
+    return '<v:oval style="width:34pt;height:34pt;v-text-anchor:middle" fillcolor="#3ddc84" strokecolor="#000000" strokeweight="1.5pt"><v:textbox inset="0,0,0,0" style="mso-fit-shape-to-text:false"><p class="MsoNormal" align="center" style="margin:0cm;text-align:center;text-indent:0cm;line-height:normal;"><b><span style="font-family:Arial,sans-serif;font-size:' + (String(n).trim().length <= 2 ? 13 : String(n).trim().length === 3 ? 11 : 9) + 'pt;color:#000000;">' + esc(String(n).trim()) + '</span></b></p></v:textbox></v:oval>&nbsp;';
   }
   function exportWord(){
     var body = document.getElementById("playersTableBody");
