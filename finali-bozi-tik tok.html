@@ -6207,7 +6207,7 @@
     const winnersCount = T("#gameOverWinnersCount");
     const losingCount = T("#gameOverLosingCount");
     // Доираи рақамдор (VML — Word инро дастгири мекунад)
-    const ball = (n, fill, size, fs) => { const len = String(n).trim().length; if(len >= 3){ size = Math.max(size, 28); fs = Math.round(size * (len === 3 ? 0.32 : 0.25)); } return `<v:oval style="width:${size}pt;height:${size}pt;v-text-anchor:middle" fillcolor="${fill}" strokecolor="#000000" strokeweight="1.5pt"><v:textbox inset="0,0,0,0" style="mso-fit-shape-to-text:false"><p class="MsoNormal" align="center" style="margin:0cm;text-align:center;text-indent:0cm;line-height:normal;"><b><span style="font-family:Arial,sans-serif;font-size:${fs}pt;color:#000000;">${escapeHtml(String(n))}</span></b></p></v:textbox></v:oval>&nbsp;`; };
+    const ball = (n, fill, size, fs) => { const len = String(n).trim().length; size = len <= 3 ? 46 : 54; fs = len <= 2 ? 20 : len === 3 ? 17 : 15; return `<v:oval style="width:${size}pt;height:${size}pt;v-text-anchor:middle" fillcolor="${fill}" strokecolor="#000000" strokeweight="1.5pt"><v:textbox inset="0,0,0,0" style="mso-fit-shape-to-text:false"><p class="MsoNormal" align="center" style="margin:0cm;text-align:center;text-indent:0cm;line-height:normal;"><b><span style="font-family:Arial,sans-serif;font-size:${fs}pt;color:#000000;">${escapeHtml(String(n))}</span></b></p></v:textbox></v:oval>&nbsp;`; };
     const C = "text-align:center; vertical-align:middle; font-size:15pt; font-weight:bold; color:#000000;";
 
     // "Рафти бозии": рақамҳои баромада (доирачаҳои зард)
@@ -6456,7 +6456,7 @@
      мешаванд. ---------- */
   function exportPlayersToWord(){
     // Рақами бозингар: доираи сабз бо ҳошияи сиёҳ (VML — Word инро дастгири мекунад)
-    const wordBall = n => `<v:oval style="width:34pt;height:34pt;v-text-anchor:middle" fillcolor="#3ddc84" strokecolor="#000000" strokeweight="1.5pt"><v:textbox inset="0,0,0,0" style="mso-fit-shape-to-text:false"><p class="MsoNormal" align="center" style="margin:0cm;text-align:center;text-indent:0cm;line-height:normal;"><b><span style="font-family:Arial,sans-serif;font-size:16pt;color:#000000;">${escapeHtml(String(n))}</span></b></p></v:textbox></v:oval>&nbsp;`;
+    const wordBall = n => { const len = String(n).trim().length; const d = len <= 3 ? 46 : 54; return `<v:oval style="width:${d}pt;height:${d}pt;v-text-anchor:middle" fillcolor="#3ddc84" strokecolor="#000000" strokeweight="1.5pt"><v:textbox inset="0,0,0,0" style="mso-fit-shape-to-text:false"><p class="MsoNormal" align="center" style="margin:0cm;text-align:center;text-indent:0cm;line-height:normal;"><b><span style="font-family:Arial,sans-serif;font-size:${len <= 2 ? 20 : len === 3 ? 17 : 15}pt;color:#000000;">${escapeHtml(String(n))}</span></b></p></v:textbox></v:oval>&nbsp;`; };
     const rows = playersTableBody ? Array.from(playersTableBody.querySelectorAll("tr")) : [];
     const tableRows = rows.length
       ? rows.map(row => {
