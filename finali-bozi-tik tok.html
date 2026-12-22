@@ -2218,6 +2218,14 @@
     width:clamp(30px, min(9vmin, 6vw), 120px) !important; height:clamp(30px, min(9vmin, 6vw), 120px) !important;
     font-size:clamp(1.2rem, min(7vmin, 4.6vw), 5.2rem) !important; border-width:clamp(2px, .5vmin, 4px) !important;
   }
+
+  /* "Табрикот": рақамҳои 3 ва 4 рақама дохили доира ҷойгир шаванд */
+  .congrats-table .congrats-num-ball[data-len="3"]{ font-size:clamp(.95rem, min(4.8vmin, 3.2vw), 3.6rem) !important; letter-spacing:0 !important; line-height:1 !important; }
+  .congrats-table .congrats-num-ball[data-len="4"]{ font-size:clamp(.7rem, min(3.6vmin, 2.4vw), 2.7rem) !important; letter-spacing:0 !important; line-height:1 !important; }
+
+  /* "Руйхати ғолибон": хатҳои байни сутунҳо ва сатрҳо */
+  .winners-list-frame .users-table{ border-collapse:separate !important; border-spacing:0 !important; border-top:1px solid #000 !important; border-left:1px solid #000 !important; }
+  .winners-list-frame .users-table th, .winners-list-frame .users-table td{ border-right:1px solid #000 !important; border-bottom:1px solid #000 !important; }
 </style>
 </head>
 <body>
@@ -6199,7 +6207,7 @@
     const winnersCount = T("#gameOverWinnersCount");
     const losingCount = T("#gameOverLosingCount");
     // Доираи рақамдор (VML — Word инро дастгири мекунад)
-    const ball = (n, fill, size, fs) => `<v:oval style="width:${size}pt;height:${size}pt;v-text-anchor:middle" fillcolor="${fill}" strokecolor="#000000" strokeweight="1.5pt"><v:textbox inset="0,0,0,0" style="mso-fit-shape-to-text:false"><p class="MsoNormal" align="center" style="margin:0cm;text-align:center;text-indent:0cm;line-height:normal;"><b><span style="font-family:Arial,sans-serif;font-size:${fs}pt;color:#000000;">${escapeHtml(String(n))}</span></b></p></v:textbox></v:oval>&nbsp;`;
+    const ball = (n, fill, size, fs) => { const len = String(n).trim().length; if(len >= 3){ size = Math.max(size, 28); fs = Math.round(size * (len === 3 ? 0.32 : 0.25)); } return `<v:oval style="width:${size}pt;height:${size}pt;v-text-anchor:middle" fillcolor="${fill}" strokecolor="#000000" strokeweight="1.5pt"><v:textbox inset="0,0,0,0" style="mso-fit-shape-to-text:false"><p class="MsoNormal" align="center" style="margin:0cm;text-align:center;text-indent:0cm;line-height:normal;"><b><span style="font-family:Arial,sans-serif;font-size:${fs}pt;color:#000000;">${escapeHtml(String(n))}</span></b></p></v:textbox></v:oval>&nbsp;`; };
     const C = "text-align:center; vertical-align:middle; font-size:15pt; font-weight:bold; color:#000000;";
 
     // "Рафти бозии": рақамҳои баромада (доирачаҳои зард)
@@ -6209,12 +6217,13 @@
     // Ҷадвали ғолибон
     const wRows = gameOverWinnersBody ? Array.from(gameOverWinnersBody.querySelectorAll("tr")) : [];
     const winnersRows = wRows.length ? wRows.map(row => {
-      const c = row.children;
-      if(c.length < 5) return `<tr><td colspan="5" style="${C}">${escapeHtml(row.textContent.trim())}</td></tr>`;
-      const numEl = c[1].querySelector(".win-number-ball");
-      const numCell = numEl ? ball(numEl.textContent, "#3ddc84", 34, 16) : escapeHtml(c[1].textContent.trim() || "—");
-      return `<tr style="height:42pt;"><td style="${C}">${escapeHtml(c[0].textContent.trim())}</td><td style="${C}">${numCell}</td><td style="${C}">${escapeHtml(c[2].textContent.trim())}</td><td style="${C}">${escapeHtml(c[3].textContent.trim())}</td><td style="${C}">${escapeHtml(c[4].textContent.trim())}</td></tr>`;
-    }).join("") : `<tr><td colspan="5" style="${C}">Ғолибе нест</td></tr>`;
+      let c = Array.from(row.children);
+      if(c.length >= 5) c = c.slice(1); // сутуни № (агар бошад) партофта мешавад
+      if(c.length < 4) return `<tr><td colspan="4" style="${C}">${escapeHtml(row.textContent.trim())}</td></tr>`;
+      const numEl = c[0].querySelector(".win-number-ball");
+      const numCell = numEl ? ball(numEl.textContent, "#3ddc84", 34, 16) : escapeHtml(c[0].textContent.trim() || "—");
+      return `<tr style="height:42pt;"><td style="width:22%; ${C}">${numCell}</td><td style="width:24%; ${C}">${escapeHtml(c[1].textContent.trim())}</td><td style="width:26%; ${C}">${escapeHtml(c[2].textContent.trim())}</td><td style="width:28%; ${C}">${escapeHtml(c[3].textContent.trim())}</td></tr>`;
+    }).join("") : `<tr><td colspan="4" style="${C}">Ғолибе нест</td></tr>`;
 
     // Рақамҳои бурднакарда (доирачаҳои сурх + ном + телефон)
     const lRows = Array.from(document.querySelectorAll("#gameOverLosingGrid .gameover-losing-row"));
@@ -6250,7 +6259,7 @@
   <h2 style="font-size:22pt; margin:14pt 0 6pt 0;">Руйхати ғолибон &nbsp; <span style="border:1.5pt solid #000000; background:#f5c518; font-size:13pt;">&nbsp;${escapeHtml(winnersCount)}&nbsp;</span></h2>
   <table border="1" cellspacing="0" cellpadding="6" style="width:100%; border:1.5pt solid #000000; background:${BG2};" bgcolor="${BG2}">
     <thead><tr style="height:30pt;">
-      <th style="width:6%; ${C}">№</th><th style="width:26%; ${C}">Рақами баромада</th><th style="width:16%; ${C}">Ном</th><th style="width:26%; ${C}">Рақами телефон</th><th style="width:26%; ${C}">Призи бурдашуда</th>
+      <th style="width:22%; ${C}">Рақами баромада</th><th style="width:24%; ${C}">Ном</th><th style="width:26%; ${C}">Рақами телефон</th><th style="width:28%; ${C}">Призи бурдашуда</th>
     </tr></thead>
     <tbody>${winnersRows}</tbody>
   </table>
@@ -7088,7 +7097,7 @@
       if(rafId) cancelAnimationFrame(rafId);
       particles = [];
 
-      if(numCell) numCell.innerHTML = data.number != null ? `<span class="congrats-num-ball">${String(data.number)}</span>` : "—";
+      if(numCell) numCell.innerHTML = data.number != null ? `<span class="congrats-num-ball" data-len="${String(data.number).length}">${String(data.number)}</span>` : "—";
       if(nameCell) nameCell.textContent = data.name || "—";
       if(phoneCell) phoneCell.textContent = window.maskPhone(data.phone);
       if(prizeCell) prizeCell.textContent = data.prize || "—";
