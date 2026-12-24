@@ -3457,6 +3457,7 @@
     if(!grid) return;
     Array.from(grid.querySelectorAll(".ball-scroll-clone")).forEach(c => c.remove());
     ballGridScrollClones = [];
+    Array.from(grid.children).forEach(b => b.style.translate = "");
     ballGridTrackWidth = grid.scrollWidth;
     if(!ballGridAutoScrollActive){
       // Ин лаҳза "эффекти диққат" умуман фаъол нест (масалан давр ҳануз
@@ -3464,16 +3465,16 @@
       return;
     }
     if(ballGridTrackWidth <= grid.clientWidth){
-      // Руйхат ба кути пурра ҷойгир мешавад — склор лозим нест, ба ҷои он
-      // спотлайти навбатии рақамҳо кор мекунад
+      // Рақамҳо кам: бе нусха ҳаракат мекунанд (ниг. step) — ҳар рақам
+      // аз чап баромада, аз рост бармегардад
       ballGridTrackWidth = 0;
-      if(ballGridAutoScrollRaf){ cancelAnimationFrame(ballGridAutoScrollRaf); ballGridAutoScrollRaf = null; }
-      grid.classList.remove("auto-scrolling");
-      if(!ballGridSpotlightActive) startBallGridSpotlight();
+      stopBallGridSpotlight();
+      grid.classList.add("auto-scrolling");
       return;
     }
     // Руйхат аз кути калонтар аст — склори воқеи кор мекунад, спотлайт лозим нест
     stopBallGridSpotlight();
+    grid.classList.add("auto-scrolling");
     // Барои склори ВОҚЕАН беохир (то охири руйхат — ҳар қадар рақаме, ки
     // ҳаст — ва баъд бе ҳеҷ ҷаҳиши намоён такрор аз нав) як нусхаи
     // такрории ҳамаи рақамҳоро дар охири руйхат муваққатан илова мекунем.
@@ -3493,31 +3494,27 @@
     stopBallGridAutoScroll(false);
     ballGridAutoScrollActive = true;
     rebuildBallGridScrollClones();
-    if(ballGridTrackWidth <= 0){
-      // руйхат аз кути калонтар нест — склор лозим нест, ба ҷои он
-      // спотлайти навбатии рақамҳо кор мекунад (аллакай аз руи
-      // rebuildBallGridScrollClones сар шудааст)
-      ballGridAutoScrollActive = false;
-      return;
-    }
 
-    grid.classList.add("auto-scrolling"); // hover-и рақамҳоро вақтан хомуш мекунад
     const speedPxPerSec = 260; // каме тезтар
     let lastTs = null;
+    let pos = 0; // мавқеи склор — ҳатто баъд аз аз нав сохтани кутӣ гум намешавад
     function step(ts){
-      if(!ballGridAutoScrollActive) return; // "Стоп" карда шуд — RAF-ро идома надиҳем
-      if(isGamePaused){
-        lastTs = null; // то аз ҷаҳиши калон пас аз "Давом додан" эмин бошем
-        ballGridAutoScrollRaf = requestAnimationFrame(step);
-        return;
-      }
-      if(lastTs == null) lastTs = ts;
-      const dt = ts - lastTs;
+      if(!ballGridAutoScrollActive) return;
+      const dt = lastTs == null ? 0 : Math.min(ts - lastTs, 100);
       lastTs = ts;
-      if(ballGridTrackWidth > 0){
-        let next = grid.scrollLeft + (speedPxPerSec * dt / 1000);
-        if(next >= ballGridTrackWidth) next -= ballGridTrackWidth; // бе ҷаҳиш — нусха айнан монанди асли аст
-        grid.scrollLeft = next;
+      if(!isGamePaused && ballGridTrackWidth > 0){
+        pos = (pos + speedPxPerSec * dt / 1000) % ballGridTrackWidth;
+        grid.scrollLeft = pos;
+      } else if(!isGamePaused){
+        const width = grid.clientWidth;
+        pos += speedPxPerSec * dt / 1000;
+        grid.scrollLeft = 0;
+        Array.from(grid.children).forEach(b => {
+          const x = b.offsetLeft - (b.offsetParent === grid ? 0 : grid.offsetLeft);
+          const span = width + b.offsetWidth;
+          const nx = (((x - pos + b.offsetWidth) % span) + span) % span - b.offsetWidth;
+          b.style.translate = (nx - x) + "px 0";
+        });
       }
       ballGridAutoScrollRaf = requestAnimationFrame(step);
     }
@@ -3531,6 +3528,7 @@
       ballGridAutoScrollRaf = null;
     }
     const grid = document.getElementById("finalBallGrid");
+    if(grid) Array.from(grid.children).forEach(b => b.style.translate = "");
     if(grid) grid.classList.remove("auto-scrolling");
     // Нусхаҳои муваққатии склорро тоза мекунем — вагарна шумориши
     // "фурухта/нафурухта" ва интихоби тасодуфии рақам дучандон мешавад
